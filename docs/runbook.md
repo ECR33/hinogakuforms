@@ -78,16 +78,16 @@ npx wrangler deploy
 - カタログ帳簿と各イベント帳簿は、サービスアカウントが所属する Google グループに**編集者**として共有（読み取り＋書き込み側。§10-16 の手動帳簿運用）
 - `events` タブに `tenant_slug=hinogaku` の行を登録（`form-create` 画面が作るが、手編集も可。`event_code` はテナント内一意・`^[a-z][a-z0-9_]{1,31}$`）
 
-### 中継コンテナ（slack2mail の既存 VM 上）
+### 中継コンテナ（slack2mail の既存 VM 上・独立 compose プロジェクト）
+
+中継は slack2mail とは**別の compose プロジェクト**として VM の `/home/ubuntu/mail-relay-deploy/` で运行的（`docker-compose.yml` + `.env`）。`slack2mail_default` ネットワークに `mail-relay` エイリアスで参加するため、cloudflared トンネルの ingress（`/send` → `http://mail-relay:8080`）は slack2mail 側の変更不要。slack2mail のデプロイ（git pull + compose up）でも mail-relay のデプロイでも互いの compose を壊さない。
 
 ```bash
-# mail-relay/ は Dockerfile あり（compose ファイルは repo に置かない — slack2mail 側の docker-compose.yml に追加する）
-docker build -t hinogakuforms-mail-relay ./mail-relay
-# slack2mail の docker-compose.yml への追加（README.md 参照）:
-#   environment: RELAY_KEY / RELAY_ALLOWED_FROM / NUXT_SUPABASE_PROJECT_URL / NUXT_SUPABASE_SERVICE_ROLE
-#   expose: 8080
-# cloudflared トンネル（remotely-managed・dashboard 設定）に hostname を追加し /send → mail-relay:8080
-#    中継先 URL は登録済み（DNS・ingress 設定済み）。鍵なし POST が 401 HMAC 検証失敗を返せば到達の確認
+# 自動デプロイ: mail-relay/ への push で CI（.github/workflows/deploy-mail-relay.yml）が
+#   ghcr.io/ecr33/hinogakuforms-mail-relay:latest を build&push → VM で pull & up -d する
+# 手動更新する場合:
+ssh <VM> 'cd /home/ubuntu/mail-relay-deploy && docker compose pull && docker compose up -d'
+# 確認: 公開 /send に鍵なし POST → 401 HMAC 検証失敗が返ればトンネル・中継とも正常
 ```
 
 - 本番のテナント slug は **`hinogaku`**（slack2mail の `tenants` に既存。新設不要）。catalog に書くのは slug だけ（`tenant_id` はランタイム解決）
@@ -125,7 +125,7 @@ docker build -t hinogakuforms-mail-relay ./mail-relay
 
 1. `openssl rand -hex 32` で新鍵を生成
 2. Worker 側: `npx wrangler secret put MAIL_RELAY_KEY`（secret 更新は再デプロイ不要・即反映）
-3. 中継側: VM の `/home/ubuntu/slack2mail/docker-compose.yml` の `mail-relay` の `RELAY_KEY` を同じ値に書き換え → `docker compose up -d --force-recreate mail-relay`
+3. 中継側: VM の `/home/ubuntu/mail-relay-deploy/.env` の `RELAY_KEY` を同じ値に書き換え → `docker compose up -d --force-recreate mail-relay`
 4. 確認: 実送信1件で受信＋Sent 格納を確認（公開 `/send` に鍵なし POST → 401 ならトンネルは正常）
 
 dev は `.env.development` の固定値でよい（本番鍵と別値にする）。

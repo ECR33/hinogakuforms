@@ -1,0 +1,52 @@
+/* vite の postcss-import が 'tailwindcss' を exports の style から解決できないため index.css を明示 */
+@import 'tailwindcss/index.css';
+
+/* 標準パレットのみ（theme extend しない）。design.md §12 の約束 */
+/* Tailwind v4 で utilities は @layer utilities。無レイヤーの独自クラスはレイヤーより優先されるため、
+   .field-input の w-full が w-32/w-64/flex-1 を潰していた（イベント作成行のレイアウト崩壊の元凶）。
+   @layer components に置く = utilities（width/flex/色）が優先される */
+@layer components {
+  .field-label {
+    @apply text-xs font-medium text-gray-600 mb-1 block;
+  }
+  .field-input {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none;
+    @apply focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500;
+  }
+  .req-mark {
+    @apply text-red-500 ml-1;
+  }
+  /* Tailwind v4 の preflight は button の cursor を default にする → cursor-pointer を明示。
+     hover は色だけでなく背景、active で押し込み感（darken）を出す */
+  .btn {
+    @apply inline-block cursor-pointer whitespace-nowrap rounded border border-gray-300 bg-white px-2 py-1 text-center text-sm transition-colors hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-600 active:border-indigo-600 active:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply inline-block cursor-pointer whitespace-nowrap rounded bg-indigo-600 px-3 py-2 text-center text-sm text-white transition-colors hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  /* 送信中などのインジケータ（ボタン内のリング）。border-current でボタン側の文字色（白/gray）に追従する */
+  .spinner {
+    @apply mr-1 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent align-middle;
+  }
+  .card {
+    @apply rounded-md border border-gray-200 bg-white p-2;
+  }
+  .tool-btn {
+    @apply inline-block cursor-pointer whitespace-nowrap rounded border border-gray-300 bg-white px-2 py-1 text-center text-sm transition-colors hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-600 active:border-indigo-600 active:bg-indigo-100;
+  }
+  .tool-btn-danger {
+    @apply inline-block cursor-pointer whitespace-nowrap rounded border border-red-200 bg-white px-2 py-1 text-center text-sm text-red-600 transition-colors hover:border-red-500 hover:bg-red-50 active:border-red-600 active:bg-red-100;
+  }
+  .row-btn {
+    @apply inline-block cursor-pointer whitespace-nowrap rounded border border-gray-300 bg-white px-2 py-1 text-center text-sm transition-colors hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-600 active:border-indigo-600 active:bg-indigo-100;
+  }
+  .row-card {
+    @apply relative rounded-md border border-gray-200 bg-white p-3;
+  }
+  .drag-handle {
+    @apply text-gray-400 hover:text-gray-600;
+  }
+  .section-heading {
+    @apply text-base font-semibold text-gray-800;
+  }
+}

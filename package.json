@@ -1,0 +1,40 @@
+{
+  "name": "hinogakuforms",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "imports": {
+    "#shared/*": "./shared/*.ts"
+  },
+  "scripts": {
+    "dev": "nuxt dev --dotenv .env.development",
+    "build": "nuxt build",
+    "prepare": "nuxt prepare",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "typecheck:app": "nuxt typecheck",
+    "deploy:cf": "nuxt build && npx wrangler deploy",
+    "preview:cf": "npx wrangler dev"
+  },
+  "dependencies": {
+    "@nuxtjs/supabase": "^2.0.9",
+    "@supabase/supabase-js": "^2.45.0",
+    "nuxt": "^4.6.4",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^26.6.6",
+    "@types/qrcode": "^1.5.6",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vite": "^8.3.7",
+    "vue-tsc": "^2.1.0",
+    "wrangler": "^4.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  }
+}

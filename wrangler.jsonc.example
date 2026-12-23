@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers のデプロイ設定のテンプレート — wrangler.jsonc にコピーして実値を入れる
+  // （wrangler.jsonc は .gitignore 済み。公開リポジトリには含めない）
+  // シークレット(GOOGLE_SERVICE_ACCOUNT_JSON / MAIL_RELAY_KEY 等)は wrangler secret で登録する
+  "name": "hinogakuforms",
+  "main": ".output/server/index.mjs",
+  "assets": { "binding": "ASSETS", "directory": ".output/public" },
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // 本番ドメインは wrangler deploy --domains <本番ドメイン> で付与（DNS/TLS は自動）。
+  // routes 方式だと DNS レコード自動作成がされないため不使用（実測済み）。
+  "vars": {
+    "NUXT_PUBLIC_APP_URL": "https://<本番ドメイン>",
+    "NUXT_PUBLIC_SUPABASE_URL": "https://<project ref>.supabase.co",
+    "NUXT_PUBLIC_SUPABASE_KEY": "sb_publishable_<key>",
+    // カタログ帳簿の ID（手動作成 → サービスアカウントが所属する Google グループに編集者共有 → 控える）
+    "CATALOG_SPREADSHEET_ID": "<カタログ帳簿の ID>"
+  }
+}

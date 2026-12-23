@@ -1,0 +1,14 @@
+{
+  "name": "hinogakuforms-mail-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "imapflow": "^1.0.60",
+    "nodemailer": "^6.9.0",
+    "qrcode": "^1.5.4"
+  }
+}

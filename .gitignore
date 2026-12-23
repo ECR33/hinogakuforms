@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+dist
+.env.development.local
+scripts/service-account.json
+# 公開リポジトリに含めない環境固有情報（テンプレートは *.example を参照）
+.env.development
+wrangler.jsonc
+.wrangler

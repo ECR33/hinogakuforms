@@ -57,7 +57,7 @@ jobs:
           if grep -q '<' wrangler.jsonc; then echo "wrangler.jsonc に未置換のプレースホルダが残っています"; exit 1; fi
 
       - name: Deploy
-        run: npx wrangler deploy
+        run: npm run deploy:cf
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

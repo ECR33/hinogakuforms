@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install dependencies
+        run: npm --prefix mail-relay ci
+
       - name: Run relay tests
         run: npm --prefix mail-relay test
 

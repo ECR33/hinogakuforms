@@ -14,7 +14,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}-mail-relay
+  # ghcr のリポジトリ名は小文字必須（github.repository は大文字を含むためリテラルで指定）
+  IMAGE_NAME: ecr33/hinogakuforms-mail-relay
 
 jobs:
   build-and-push:

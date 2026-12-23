@@ -73,8 +73,8 @@ jobs:
             -o ServerAliveInterval=15 \
             -o ServerAliveCountMax=4 \
             "$USERNAME@$HOST" << 'EOF'
-            cd /home/ubuntu/mail-relay-deploy
-            docker compose pull
-            docker compose up -d
-            docker compose ps
-            EOF
+cd /home/ubuntu/mail-relay-deploy
+docker compose pull
+docker compose up -d
+docker compose ps
+EOF

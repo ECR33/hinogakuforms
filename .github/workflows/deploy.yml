@@ -1,0 +1,63 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 前の実行が同じブランチで走っていたら取りやめ（デプロイの重複を防ぐ）
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: |
+          npm test
+          npm --prefix mail-relay test
+
+      - name: Typecheck
+        run: npm run typecheck && npm run typecheck:app
+
+      # wrangler.jsonc はリポジトリに含めない（.gitignore 済み）。
+      # テンプレート wrangler.jsonc.example の値をシークレット/変数で置き換えて生成する
+      # （パターンは ASCII のキー名基準 — 日本語リテラルのエンコーディング差に強い）
+      - name: Generate wrangler.jsonc
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          CATALOG_SPREADSHEET_ID: ${{ vars.CATALOG_SPREADSHEET_ID }}
+        run: |
+          cp wrangler.jsonc.example wrangler.jsonc
+          sed -i \
+            -e "s|\"NUXT_PUBLIC_APP_URL\": \"[^\"]*\"|\"NUXT_PUBLIC_APP_URL\": \"$APP_URL\"|" \
+            -e "s|\"NUXT_PUBLIC_SUPABASE_URL\": \"[^\"]*\"|\"NUXT_PUBLIC_SUPABASE_URL\": \"https://$SUPABASE_PROJECT_REF.supabase.co\"|" \
+            -e "s|\"NUXT_PUBLIC_SUPABASE_KEY\": \"[^\"]*\"|\"NUXT_PUBLIC_SUPABASE_KEY\": \"$SUPABASE_PUBLISHABLE_KEY\"|" \
+            -e "s|\"CATALOG_SPREADSHEET_ID\": \"[^\"]*\"|\"CATALOG_SPREADSHEET_ID\": \"$CATALOG_SPREADSHEET_ID\"|" \
+            wrangler.jsonc
+          # テンプレートのコメント行を除去してから未置換チェック（プレースホルダ残存なら失敗）
+          sed -i '/^[[:space:]]*\/\//d' wrangler.jsonc
+          if grep -q '<' wrangler.jsonc; then echo "wrangler.jsonc に未置換のプレースホルダが残っています"; exit 1; fi
+
+      - name: Deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
